@@ -14,10 +14,8 @@ public class AlunoServiceImpl implements AlunoService {
 
     @Override
     public void salvar(AlunosDTO aluno) throws SQLException {
-        // Valida os campos (lança IllegalArgumentException se houver erro de validação)
         validador.validar(aluno);
 
-        // Se tiver ID válido realiza o UPDATE, caso contrário faz o INSERT
         if (aluno.getId() != null && aluno.getId() > 0) {
             alunosDAO.alterarAluno(aluno);
         } else {

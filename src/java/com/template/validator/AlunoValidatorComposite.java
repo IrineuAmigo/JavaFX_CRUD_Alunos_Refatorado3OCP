@@ -10,17 +10,17 @@ public class AlunoValidatorComposite implements Validador<AlunosDTO> {
 
     public AlunoValidatorComposite() {
         validadores.add(new NomeValidador());
-        validadores.add(new EmailValidador());
         validadores.add(new TelefoneValidador());
         validadores.add(new CidadeValidador());
-    }
-
-    public void adicionarValidador(Validador<AlunosDTO> validador) {
-        this.validadores.add(validador);
+        validadores.add(new EmailValidador());
     }
 
     @Override
     public void validar(AlunosDTO aluno) throws IllegalArgumentException {
+        if (aluno == null) {
+            throw new IllegalArgumentException("Dados do aluno não foram informados.");
+        }
+
         for (Validador<AlunosDTO> validador : validadores) {
             validador.validar(aluno);
         }
