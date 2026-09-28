@@ -2,18 +2,25 @@ package com.template.service;
 
 import com.template.dao.AlunosDAO;
 import com.template.model.AlunosDTO;
-import com.template.validator.AlunoValidatorComposite;
+import com.template.validator.IAlunoValidador;
 
 import java.sql.SQLException;
 import java.util.List;
 
 public class AlunoServiceImpl implements AlunoService {
 
-    private final AlunosDAO alunosDAO = new AlunosDAO();
-    private final AlunoValidatorComposite validador = new AlunoValidatorComposite();
+    private final AlunosDAO alunosDAO;
+    private final IAlunoValidador validador;
+
+    // Injeção de Dependência via Construtor (DIP)
+    public AlunoServiceImpl(AlunosDAO alunosDAO, IAlunoValidador validador) {
+        this.alunosDAO = alunosDAO;
+        this.validador = validador;
+    }
 
     @Override
     public void salvar(AlunosDTO aluno) throws SQLException {
+        // Validação executada antes de salvar ou atualizar
         validador.validar(aluno);
 
         if (aluno.getId() != null && aluno.getId() > 0) {

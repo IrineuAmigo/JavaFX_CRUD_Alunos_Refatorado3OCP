@@ -2,7 +2,7 @@ package com.template.controller;
 
 import com.template.model.AlunosDTO;
 import com.template.service.AlunoService;
-import com.template.service.AlunoServiceImpl;
+import com.template.validator.IAlunoValidador;
 import com.template.util.DialogUtil;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -45,8 +45,16 @@ public class MainController implements Initializable {
     @FXML private Label lblTotalNoturno;
     @FXML private Label lblTotalGeral;
 
-    private final AlunoService alunoService = new AlunoServiceImpl();
+    // Dependências abstraídas por Interfaces (Inversão de Dependência - DIP)
+    private final AlunoService alunoService;
+    private final IAlunoValidador alunoValidador;
     private final ObservableList<AlunosDTO> alunosList = FXCollections.observableArrayList();
+
+    // Injeção de Dependência recebida via Construtor (Requisito 6)
+    public MainController(AlunoService alunoService, IAlunoValidador alunoValidador) {
+        this.alunoService = alunoService;
+        this.alunoValidador = alunoValidador;
+    }
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
@@ -93,7 +101,6 @@ public class MainController implements Initializable {
         try {
             AlunosDTO aluno = new AlunosDTO();
 
-            // Mapeia o ID do campo apenas se for numérico e válido
             if (txtId.getText() != null && !txtId.getText().trim().isEmpty() && !txtId.getText().contains("Gerado")) {
                 try {
                     aluno.setId(Integer.parseInt(txtId.getText().trim()));
@@ -107,7 +114,10 @@ public class MainController implements Initializable {
             aluno.setCidade(cbCidade.getValue());
             aluno.setTurno(rbDiurno.isSelected() ? "Diurno" : "Noturno");
 
-            // Valida as regras de negócio e grava no banco (UPDATE se id existe, INSERT se id é nulo)
+            // Utiliza a interface IAlunoValidador para validar
+            alunoValidador.validar(aluno);
+
+            // Grava via serviço
             alunoService.salvar(aluno);
 
             carregarAlunos();
@@ -115,7 +125,6 @@ public class MainController implements Initializable {
             DialogUtil.exibirInformacao("Sucesso", "Dados salvos com sucesso!");
 
         } catch (IllegalArgumentException e) {
-            // Interrompe o fluxo e exibe o alerta específico das regras de validação
             DialogUtil.exibirAlerta("Validação", e.getMessage());
         } catch (SQLException e) {
             DialogUtil.exibirAlerta("Erro de Banco de Dados", "Não foi possível salvar os dados: " + e.getMessage());

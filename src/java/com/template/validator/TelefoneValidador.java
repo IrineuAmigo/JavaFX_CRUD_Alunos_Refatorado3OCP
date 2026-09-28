@@ -1,28 +1,33 @@
 package com.template.validator;
 
-import com.template.model.AlunosDTO;
+public class TelefoneValidador implements validator.Validador<String> {
 
-public class TelefoneValidador implements Validador<AlunosDTO> {
+    private final String telefone;
+
+    public TelefoneValidador(String telefone) {
+        this.telefone = telefone;
+    }
 
     @Override
-    public void validar(AlunosDTO aluno) throws IllegalArgumentException {
-        String telefone = aluno.getTelefone();
-
+    public boolean validar(String telefone) throws IllegalArgumentException {
         if (telefone == null || telefone.trim().isEmpty()) {
-            throw new IllegalArgumentException("O campo Telefone é obrigatório.");
+            return false;
         }
 
         // Remove parênteses, traços, pontos e espaços
         String apenasNumeros = telefone.replaceAll("\\D", "");
 
         // Valida DDD (11-99) + Fixo (10 dígitos) ou Celular (11 dígitos)
-        boolean ehValido = apenasNumeros.matches("^[1-9]{2}(?:[2-5]\\d{7}|9\\d{8})$");
+        return apenasNumeros.matches("^[1-9]{2}(?:[2-5]\\d{7}|9\\d{8})$");
+    }
 
-        if (!ehValido) {
-            throw new IllegalArgumentException(
-                    "Telefone inválido! Informe um número válido com DDD. " +
-                            "Exemplos: (14) 99999-8888 ou (14) 3333-4444."
-            );
-        }
+    @Override
+    public String getMensagemErro() {
+        return "Telefone inválido! Informe um número válido com DDD. Exemplos: (14) 99999-8888 ou (14) 3333-4444.";
+    }
+
+    @Override
+    public String getValor() {
+        return telefone;
     }
 }

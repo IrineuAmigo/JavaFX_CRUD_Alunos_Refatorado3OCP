@@ -1,12 +1,25 @@
 package com.template.validator;
 
-import com.template.model.AlunosDTO;
+public class CidadeValidador implements validator.Validador<String> {
 
-public class CidadeValidador implements Validador<AlunosDTO> {
+    private final String cidade;
+
+    public CidadeValidador(String cidade) {
+        this.cidade = cidade;
+    }
+
     @Override
-    public void validar(AlunosDTO aluno) throws IllegalArgumentException {
-        if (aluno.getCidade() == null || aluno.getCidade().trim().isEmpty()) {
-            throw new IllegalArgumentException("O campo 'Cidade' é obrigatório.");
-        }
+    public boolean validar(String cidade) throws IllegalArgumentException {
+        return cidade != null && !cidade.trim().isEmpty();
+    }
+
+    @Override
+    public String getMensagemErro() {
+        return "O campo 'Cidade' é obrigatório.";
+    }
+
+    @Override
+    public String getValor() {
+        return cidade;
     }
 }

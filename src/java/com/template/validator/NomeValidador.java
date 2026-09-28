@@ -1,15 +1,25 @@
 package com.template.validator;
 
-import com.template.model.AlunosDTO;
+public class NomeValidador implements validator.Validador<String> {
 
-public class NomeValidador implements Validador<AlunosDTO> {
+    private final String nome;
+
+    public NomeValidador(String nome) {
+        this.nome = nome;
+    }
+
     @Override
-    public void validar(AlunosDTO aluno) throws IllegalArgumentException {
-        if (aluno.getNome() == null || aluno.getNome().trim().isEmpty()) {
-            throw new IllegalArgumentException("O campo 'Nome' é obrigatório.");
-        }
-        if (aluno.getNome().trim().length() < 2) {
-            throw new IllegalArgumentException("O campo 'Nome' deve ter pelo menos 2 caracteres.");
-        }
+    public boolean validar(String nome) throws IllegalArgumentException {
+        return nome != null && nome.trim().length() >= 2;
+    }
+
+    @Override
+    public String getMensagemErro() {
+        return "O campo 'Nome' deve ter pelo menos 2 caracteres.";
+    }
+
+    @Override
+    public String getValor() {
+        return nome;
     }
 }
